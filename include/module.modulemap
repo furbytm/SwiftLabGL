@@ -16,6 +16,7 @@ module LabGL {
   header "labgl/labgl_slug.h"
   header "labgl/labgl_sprite.h"
   header "labgl/labgl_sysinfo.h"
+  header "labgl/labgl_trace.h"
   header "labgl/labgl_types.h"
   header "labgl/labgl_vfx.h"
   header "labgl/labgl_window.h"
