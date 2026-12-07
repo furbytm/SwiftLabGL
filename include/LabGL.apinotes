@@ -935,6 +935,16 @@ Functions:
     SwiftName: labgl.present(_:)
   - Name: labgl_lastFrameGPUTime
     SwiftName: labgl.lastFrameGPUTime()
+  - Name: labgl_setPassTiming
+    SwiftName: labgl.setPassTiming(_:)
+  - Name: labgl_passTimingEnabled
+    SwiftName: labgl.passTimingEnabled()
+  - Name: labgl_pushPassName
+    SwiftName: labgl.pushPassName(_:)
+  - Name: labgl_popPassName
+    SwiftName: labgl.popPassName()
+  - Name: labgl_takePassTimes
+    SwiftName: labgl.takePassTimes(_:capacity:)
   - Name: labgl_upscaleSupported
     SwiftName: labgl.upscaleSupported()
   - Name: labgl_upscaleTemporal
