@@ -847,6 +847,24 @@ Functions:
     SwiftName: gl.gpuMemory(budget:allocated:)
   - Name: LABGLDISPATCH_lglCreateBufferTexture
     SwiftName: gl.createBufferTexture(_:width:height:format:)
+  - Name: LABGLDISPATCH_lglIOOpenFile
+    SwiftName: gl.openIOFile(_:)
+  - Name: LABGLDISPATCH_lglIOCloseFile
+    SwiftName: gl.closeIOFile(_:)
+  - Name: LABGLDISPATCH_lglIOLoadBuffer
+    SwiftName: gl.ioLoad(file:offset:buffer:bufferOffset:size:)
+  - Name: LABGLDISPATCH_lglIOLoadTexture
+    SwiftName: gl.ioLoad(file:offset:target:texture:level:x:y:layer:width:height:format:type:bytesPerRow:)
+  - Name: LABGLDISPATCH_lglIOCommit
+    SwiftName: gl.ioCommit()
+  - Name: LABGLDISPATCH_lglIOStatus
+    SwiftName: gl.ioStatus(_:)
+  - Name: LABGLDISPATCH_lglIOWait
+    SwiftName: gl.ioWait(_:)
+  - Name: LABGLDISPATCH_lglIOWaitGPU
+    SwiftName: gl.ioWaitGPU(_:)
+  - Name: LABGLDISPATCH_lglIOStreams
+    SwiftName: gl.ioStreams()
   - Name: LABGLDISPATCH_lglUnmapBuffer
     SwiftName: gl.unmapBuffer(_:)
   - Name: LABGLDISPATCH_lglGetBufferSize
