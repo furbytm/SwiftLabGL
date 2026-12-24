@@ -969,8 +969,14 @@ Functions:
     SwiftName: labgl.upscaleSupported()
   - Name: labgl_upscaleTemporal
     SwiftName: labgl.upscaleTemporal(color:depth:motion:output:jitterX:jitterY:motionScaleX:motionScaleY:reversedDepth:reset:)
+  - Name: labgl_upscaleDenoisedSupported
+    SwiftName: labgl.upscaleDenoisedSupported()
+  - Name: labgl_upscaleDenoised
+    SwiftName: labgl.upscaleDenoised(color:depth:motion:output:guides:jitterX:jitterY:motionScaleX:motionScaleY:reversedDepth:reset:)
   - Name: labgl_upscaleSpatial
     SwiftName: labgl.upscaleSpatial(color:output:)
+  - Name: labgl_upscaleReactive
+    SwiftName: labgl.upscaleReactive(mask:)
   - Name: labgl_textureCompressionSupported
     SwiftName: labgl.textureCompressionSupported()
   - Name: labgl_textureImageBC7
