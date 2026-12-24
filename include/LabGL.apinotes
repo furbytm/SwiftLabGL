@@ -777,6 +777,8 @@ Functions:
     SwiftName: gl.tonemap(_:)
   - Name: LABGLDISPATCH_lglGetTonemapMatrices
     SwiftName: gl.getTonemapMatrices(framebufferToTonemap:tonemapToDisplay:)
+  - Name: LABGLDISPATCH_lglGetDisplaySlope
+    SwiftName: gl.getDisplaySlope(_:)
   - Name: LABGLDISPATCH_lglGetTonemapString
     SwiftName: gl.tonemapString(for:)
 
