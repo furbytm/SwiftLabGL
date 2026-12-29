@@ -67,7 +67,6 @@ let package = Package(
       ],
       linkerSettings: [
         .linkedFramework("Metal"),
-        .linkedFramework("MetalFX"),
         .linkedFramework("QuartzCore"),
         .linkedFramework("Cocoa", .when(platforms: [.macOS])),
       ]
