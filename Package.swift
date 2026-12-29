@@ -190,10 +190,12 @@ let package = Package(
       ],
       sources: [
         "LabGL/src/labfx/labfx_runtime.cpp",
+        "LabGL/support/labgl_paths.cpp",
       ],
       publicHeadersPath: "include/labfx",
       cxxSettings: [
         .headerSearchPath("LabGL/vendor"),
+        .headerSearchPath("LabGL/support"),
         .headerSearchPath("LabGL/src/labfx"),
         .headerSearchPath("LabGL/include"),
         .headerSearchPath("."),
@@ -208,6 +210,8 @@ let package = Package(
       path: "LabGL/src/labfx/shaders",
       sources: [
         "labfx_shaders_tonemap.cpp",
+        "labfx_shaders_tony_mc_mapface.cpp",
+        "labfx_shaders_post.cpp",
         "labfx_shaders_sky.cpp",
         "labfx_shaders_sky_data.cpp",
         "labfx_shaders_ibl.cpp",
