@@ -1,0 +1,19 @@
+// LabGL is written in C++20, but clang reads a header with a module map as a module in C++20, and nothing builds those
+// for C++ away from Apple's platforms. So it builds as C++17 there, and this adds the one thing that it misses.
+#pragma once
+#include_next <bit>
+
+#if __cplusplus < 202002L
+#include <type_traits>
+
+namespace std
+{
+template <typename To, typename From>
+constexpr To bit_cast(const From& from) noexcept
+{
+  static_assert(sizeof(To) == sizeof(From));
+  static_assert(is_trivially_copyable_v<To> && is_trivially_copyable_v<From>);
+  return __builtin_bit_cast(To, from);
+}
+}
+#endif

@@ -1,5 +1,13 @@
 # SwiftPM mirror of https://codeberg.org/meshula/LabGL
 
+## Backends
+
+Apple's platforms draw with Metal. Linux, Windows and Android draw with Vulkan 1.3, and need its loader to link:
+
+- Linux: `libvulkan-dev`, `libx11-dev`, `libxrandr-dev`, `libxcursor-dev`, `libxext-dev` and `libxi-dev`
+- Windows: the Vulkan SDK, with its `Lib` folder on the linker's search path
+- Android: nothing more than the NDK. Set `SWIFTUSD_ANDROID_SUPPORT_ENABLED=1` when building for it from another machine
+
 ## License
 
 All files copyright (c) 2026 Nick Porcino, and released under a BSD 3-clause license. Certain files as noted are covered by their own licenses.
@@ -60,6 +68,16 @@ License: zlib
 **FreeType** — font loading and outline extraction
 https://freetype.org
 License: FreeType License (BSD-style) / GPLv2
+
+### Vulkan
+
+**glslang** — GLSL to SPIR-V compiler, by the Khronos Group (15.1.0, without HLSL, in `Khronos/glslang`)
+https://github.com/KhronosGroup/glslang
+License: BSD 3-clause and others, see `Khronos/glslang/LICENSE.txt`
+
+**Vulkan Headers** — by the Khronos Group (1.3.296, in `Khronos/vulkan`)
+https://github.com/KhronosGroup/Vulkan-Headers
+License: Apache 2.0 or MIT
 
 ### UI and windowing
 

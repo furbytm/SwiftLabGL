@@ -1,6 +1,127 @@
 // swift-tools-version:6.0
 import PackageDescription
 
+/// Which of LabGL's backends draws, and what it is built from.
+enum Backend
+{
+  /// Whether the build is for Android, which a mac or a linux machine compiles for from afar. The manifest only sees
+  /// the machine it runs on, so swift-usd's own switch says it.
+  static let isAndroid = Context.environment["SWIFTUSD_ANDROID_SUPPORT_ENABLED"] == "1"
+
+  #if os(macOS)
+    static let isVulkan = isAndroid
+  #else
+    static let isVulkan = true
+  #endif
+
+  #if os(Windows)
+    private static let isWindows = true
+  #else
+    private static let isWindows = false
+  #endif
+
+  static let sources: [String] = isVulkan ? vulkanSources : metalSources
+
+  private static let metalSources: [String] = [
+    "LabGL/src/core",
+    "LabGL/src/backend/metal",
+    "LabGL/src/capture/labgl_capture.cpp",
+    "LabGL/src/capture/labgl_image_metal.mm",
+    "LabGL/src/labgl_sysinfo.cpp",
+  ]
+
+  private static let vulkanSources: [String] = [
+    "LabGL/src/core",
+    "LabGL/src/backend/vulkan",
+    "LabGL/src/capture/labgl_capture.cpp",
+    "LabGL/src/capture/labgl_image_vulkan.cpp",
+    "LabGL/src/labgl_sysinfo.cpp",
+    "LabGL/vendor/VMA/vk_mem_alloc.cpp",
+    // rgfw makes the windows, except on android, which it doesn't know
+    isAndroid ? "Sources/LabGLAndroid" : "LabGL/support/rgfw_impl_vulkan.cpp",
+  ]
+
+  static let excluded: [String] = isVulkan
+    ? [
+      "LabGL/build",
+    ]
+    : [
+      "LabGL/build",
+      "LabGL/src/backend/metal/labgl_window_metal_rgfw.mm",
+      // only the rgfw windows of the gl and vulkan backends ask it for pixel sizes
+      "LabGL/src/core/labgl_window_pixels.cpp",
+    ]
+
+  static let dependencies: [Target.Dependency] = isVulkan ? [.target(name: "glslang")] : []
+
+  static let settings: [CXXSetting] = isVulkan
+    ? [
+      .headerSearchPath("Sources/CXX17"),
+      .headerSearchPath("LabGL/src/backend/vulkan"),
+      .headerSearchPath("LabGL/vendor/VMA"),
+      .headerSearchPath("LabGL/vendor/RGFW"),
+      .headerSearchPath("Khronos/glslang"),
+      .headerSearchPath("Khronos/vulkan/include"),
+      .define("RGFW_CUSTOM_BACKEND", .when(platforms: [.android])),
+      .define("NOMINMAX", .when(platforms: [.windows])),
+    ]
+    : [
+      .headerSearchPath("LabGL/src/backend/metal"),
+    ]
+
+  static let linked: [LinkerSetting] = isVulkan
+    ? [
+      .linkedLibrary("m", .when(platforms: [.linux, .android])),
+      .linkedLibrary("vulkan", .when(platforms: [.linux, .android])),
+      .linkedLibrary("vulkan-1", .when(platforms: [.windows])),
+      .linkedLibrary("X11", .when(platforms: [.linux])),
+      .linkedLibrary("Xrandr", .when(platforms: [.linux])),
+      .linkedLibrary("android", .when(platforms: [.android])),
+      .linkedLibrary("gdi32", .when(platforms: [.windows])),
+      .linkedLibrary("user32", .when(platforms: [.windows])),
+      .linkedLibrary("shell32", .when(platforms: [.windows])),
+    ]
+    : [
+      .linkedFramework("Metal"),
+      .linkedFramework("QuartzCore"),
+      .linkedFramework("Cocoa", .when(platforms: [.macOS])),
+    ]
+
+  /// The vulkan backend turns its glsl into spir-v as it runs, which takes khronos' compiler.
+  static var targets: [Target]
+  {
+    guard isVulkan else { return [] }
+
+    return [
+      .target(
+        name: "glslang",
+        path: "Khronos/glslang",
+        exclude: [
+          "LICENSE.txt",
+          isWindows ? "glslang/OSDependent/Unix" : "glslang/OSDependent/Windows",
+        ],
+        sources: [
+          "SPIRV",
+          "glslang",
+        ],
+        publicHeadersPath: "include",
+        cxxSettings: [
+          .headerSearchPath("."),
+          .define("ENABLE_SPIRV"),
+          .define("GLSLANG_OSINCLUDE_WIN32", .when(platforms: [.windows])),
+          .define("GLSLANG_OSINCLUDE_UNIX", .when(platforms: [.linux, .android])),
+        ]
+      ),
+    ]
+  }
+
+  /// c++20 reads a header with a module map as a module, and nothing builds those for c++ away from apple's platforms
+  static var standard: CXXLanguageStandard
+  {
+    isVulkan ? .gnucxx17 : .gnucxx20
+  }
+}
+
 let package = Package(
   name: "SwiftLabGL",
   platforms: [
@@ -35,21 +156,10 @@ let package = Package(
       dependencies: [
         .product(name: "ImGui", package: "imgui"),
         .product(name: "Nanocolor", package: "Nanocolor"),
-      ],
+      ] + Backend.dependencies,
       path: ".",
-      exclude: [
-        "LabGL/build",
-        "LabGL/src/backend/metal/labgl_window_metal_rgfw.mm",
-        // only the rgfw windows of the gl and vulkan backends ask it for pixel sizes
-        "LabGL/src/core/labgl_window_pixels.cpp",
-      ],
-      sources: [
-        "LabGL/src/core",
-        "LabGL/src/backend/metal",
-        "LabGL/src/capture/labgl_capture.cpp",
-        "LabGL/src/capture/labgl_image_metal.mm",
-        "LabGL/src/labgl_sysinfo.cpp",
-      ],
+      exclude: Backend.excluded,
+      sources: Backend.sources,
       resources: [
         .process("LabGL/fonts")
       ],
@@ -57,19 +167,14 @@ let package = Package(
       cxxSettings: [
         .define("BUILDING_LABGL"),
         .headerSearchPath("LabGL/src/core"),
-        .headerSearchPath("LabGL/src/backend/metal"),
         .headerSearchPath("LabGL/src/capture"),
         .headerSearchPath("LabGL/src"),
         .headerSearchPath("LabGL/vendor"),
         .headerSearchPath("LabGL/support"),
         .headerSearchPath("LabGL/include"),
         .headerSearchPath("."),
-      ],
-      linkerSettings: [
-        .linkedFramework("Metal"),
-        .linkedFramework("QuartzCore"),
-        .linkedFramework("Cocoa", .when(platforms: [.macOS])),
-      ]
+      ] + Backend.settings,
+      linkerSettings: Backend.linked
     ),
 
     .target(
@@ -135,6 +240,6 @@ let package = Package(
         .define("LABTEXT_ODR")
       ]
     ),
-  ],
-  cxxLanguageStandard: .gnucxx20
+  ] + Backend.targets,
+  cxxLanguageStandard: Backend.standard
 )
